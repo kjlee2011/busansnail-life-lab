@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://busansnail-life-lab.pages.dev/sitemap.xml
+Sitemap: https://busansnail-life-lab.bigbro2.workers.dev/sitemap.xml

@@ -2,7 +2,7 @@
 
 살림에 진짜 쓸모 있는 것만 골라 드리는 **정적 블로그**예요. 투자 블로그 「부산달팽이 경제연구소」와는 완전히 분리된 생활 꿀템(생활가전·살림꿀템·IT·디지털·주방·식품) 블로그입니다.
 
-- **호스팅**: Cloudflare Pages 무료 (`*.pages.dev`) — 이 GitHub 저장소와 연결하면 `main` 브랜치에 push 할 때마다 자동 배포돼요.
+- **호스팅**: Cloudflare Workers 정적 자산 무료 (`*.workers.dev`, `wrangler.jsonc`) — 이 GitHub 저장소와 연결하면 `main` 브랜치에 push 할 때마다 자동 배포돼요.
 - **빌드**: Python 3 표준 라이브러리만 사용 (`build.py`) — 추가 설치·패키지 없음, 빌드 실패 0%.
 - **쿠팡 파트너스 ID**: `AF4300699` (공개 가능한 식별자, 비밀키 아님)
 
@@ -22,7 +22,7 @@ busansnail-life-lab/
 │  └─ post_template.md      # 제휴 글 표준 템플릿 (복사해서 사용)
 ├─ static/
 │  └─ style.css             # 스타일 원본 (빌드 시 public/style.css 로 복사)
-├─ public/                  # 빌드 결과물 (커밋됨 · Cloudflare Pages 출력 폴더)
+├─ public/                  # 빌드 결과물 (커밋됨 · Cloudflare Workers 정적 자산 폴더)
 │  ├─ index.html            # 글 목록 + 카테고리 필터
 │  ├─ posts/<slug>/index.html
 │  ├─ style.css
@@ -122,7 +122,7 @@ GitHub 저장소(`kjlee2011/busansnail-life-lab`)가 이미 만들어져 있으�
    - **Framework preset**: `None`
    - **Build command**: *(비워 두세요 — 빈칸)*
    - **Build output directory**: `public`
-3. **Save and Deploy** → `https://busansnail-life-lab.pages.dev` 로 열림
+3. **Save and Deploy** → `https://busansnail-life-lab.bigbro2.workers.dev` 로 열림
 
 > 빌드 명령이 없어서 Cloudflare 서버가 Python을 돌리지 않고, 미리 빌드해서 커밋된 `public/` 을 그대로 배포합니다(빌드 실패 0%). 글을 고치면 로컬에서 `python3 build.py` → `git push` 만 하면 자동 재배포돼요.
 >
@@ -136,7 +136,7 @@ GitHub 저장소(`kjlee2011/busansnail-life-lab`)가 이미 만들어져 있으�
 | --- | --- | --- |
 | `site_name` | 부산달팽이 생활연구소 | 사이트 이름 |
 | `tagline` | 살림에 진짜 쓸모 있는 것만 골라 드려요 | 헤더 부제 |
-| `base_url` | https://busansnail-life-lab.pages.dev | canonical·sitemap 기준 주소 |
+| `base_url` | https://busansnail-life-lab.bigbro2.workers.dev | canonical·sitemap 기준 주소 |
 | `coupang_partner_id` | AF4300699 | 쿠팡 파트너스 ID (공개 식별자) |
 | `disclosure_text` | 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. | 자동 삽입 대가성 문구 |
 | `categories` | 생활가전, 살림꿀템, IT·디지털, 주방·식품, 안내 | 카테고리 탭 순서 |
