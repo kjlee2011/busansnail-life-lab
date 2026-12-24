@@ -485,6 +485,7 @@ def load_posts():
             continue
 
         summary = str(meta.get("summary", "")).strip()
+        image = str(meta.get("image", "")).strip()
         tags = meta.get("tags") or []
         if isinstance(tags, str):
             tags = [t.strip() for t in tags.split(",") if t.strip()]
@@ -524,6 +525,7 @@ def load_posts():
                 "sponsored": sponsored,
                 "ai_character": ai_character,
                 "summary": summary,
+                "image": image,
                 "tags": tags,
                 "body_html": full_body,
                 "disclosure_present": (not sponsored) or bool(disclosure_html),
@@ -564,8 +566,15 @@ def badges_html(post, detail: bool = False) -> str:
     return "".join(out)
 
 
-def page_shell(title: str, description: str, path: str, body: str, og_type: str = "website", scripts: str = "") -> str:
+def page_shell(title: str, description: str, path: str, body: str, og_type: str = "website", scripts: str = "", og_image: str = "") -> str:
     canonical = f"{BASE_URL}{path}" if BASE_URL else path
+    if og_image and og_image.startswith("/"):
+        og_image = f"{BASE_URL}{og_image}"
+    og_image_meta = ""
+    twitter_card = "summary"
+    if og_image:
+        og_image_meta = f'\n<meta property="og:image" content="{esc(og_image)}">'
+        twitter_card = "summary_large_image"
     return f"""<!doctype html>
 <html lang="{esc(LANG)}">
 <head>
@@ -580,8 +589,8 @@ def page_shell(title: str, description: str, path: str, body: str, og_type: str 
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:url" content="{esc(canonical)}">
-<meta property="og:locale" content="ko_KR">
-<meta name="twitter:card" content="summary">
+<meta property="og:locale" content="ko_KR">{og_image_meta}
+<meta name="twitter:card" content="{twitter_card}">
 <link rel="icon" href="{esc(FAVICON)}">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="{FONT_CSS}">
@@ -778,6 +787,7 @@ def render_post(post, prev_post, next_post) -> str:
         f"/posts/{post['slug']}/",
         body,
         og_type="article",
+        og_image=post.get("image", ""),
     )
 
 
@@ -819,10 +829,13 @@ def build(check: bool = False) -> int:
         shutil.rmtree(OUT_DIR)
     (OUT_DIR / "posts").mkdir(parents=True, exist_ok=True)
 
-    # 정적 자산
-    for asset in sorted(STATIC_DIR.iterdir()):
+    # 정적 자산 (하위 폴더 포함: static/images/*.png -> public/images/*.png)
+    for asset in sorted(STATIC_DIR.rglob("*")):
         if asset.is_file():
-            shutil.copy2(asset, OUT_DIR / asset.name)
+            rel = asset.relative_to(STATIC_DIR)
+            dest = OUT_DIR / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(asset, dest)
 
     (OUT_DIR / "index.html").write_text(render_index(posts), encoding="utf-8")
     for idx, post in enumerate(posts):
