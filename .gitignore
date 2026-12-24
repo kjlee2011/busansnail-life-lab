@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# 비밀값은 절대 저장소에 넣지 않습니다 (API 키·토큰·쿠키·.env)
+.env
+.env.*
+*.secret
+*.key
+secrets/

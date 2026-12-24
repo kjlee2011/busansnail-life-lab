@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://busansnail-life-lab.pages.dev/sitemap.xml
