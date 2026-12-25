@@ -66,7 +66,7 @@ busansnail-life-lab/
 | `title` | ✅ | 글 제목. `sponsored: true` 면 `[광고]` 가 없을 때 자동으로 앞에 붙음 |
 | `date` | ✅ | `YYYY-MM-DD` (목록 정렬 기준) |
 | `category` | ✅ | `config.json` 의 `categories` 중 하나: `생활가전`, `살림꿀템`, `IT·디지털`, `주방·식품`, `안내` |
-| `sponsored` | | `true` = 제휴(광고) 글. `[광고]`·대가성 문구·링크 `rel="sponsored nofollow noopener"` 자동 |
+| `sponsored` | | `true` = 제휴(광고) 글. `[광고]`·대가성 문구·링크 `rel="sponsored nofollow noopener noreferrer"` 자동 |
 | `ai_character` | | `true` = `[가상인물 포함]` 배지 표시 |
 | `summary` | | 목록 카드·검색 설명에 쓰이는 한두 문장 |
 | `tags` | | `["쿠팡", "가성비"]` 형태 |
@@ -95,7 +95,7 @@ python3 -m http.server 8000 -d public
 | --- | --- |
 | 제목 앞 `[광고]` | 없으면 제목 맨 앞에 자동으로 붙임 (제목 뱃지 스타일로 표시) |
 | 공정위 대가성 문구 | `이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.` 를 **본문 최상단 첫 요소**로 자동 삽입. 작성자가 본문에 직접 적었어도 중복되지 않게 정리하고 항상 맨 앞에 배치 |
-| 제휴 링크 속성 | 모든 외부 링크·CTA 버튼에 `target="_blank" rel="sponsored nofollow noopener"` |
+| 제휴 링크 속성 | 모든 외부 링크·CTA 버튼에 `target="_blank" rel="sponsored nofollow noopener noreferrer"` |
 | 가상인물 표시 | `ai_character: true` → 목록 카드와 상세 글에 `[가상인물 포함]` 배지 |
 | 글 하단 안내 | 대가성 고지 + 가격·재고 변동 안내 + 제품 정보 확인 안내 (`config.json` 의 `article_footer_notes`) |
 | 사이트 하단 | 쿠팡 파트너스 활동 고지 문구 상시 표시 |

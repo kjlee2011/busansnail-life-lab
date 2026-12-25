@@ -10,7 +10,7 @@
 자동으로 해 주는 일:
   * sponsored: true 글   -> 제목 맨 앞에 '[광고]' 보장 + 본문 최상단에 공정위 대가성 문구 자동 삽입
   * ai_character: true 글 -> '[가상인물 포함]' 배지 표시 (카드·상세)
-  * 외부 링크/제휴 CTA 버튼 -> target="_blank" rel="sponsored nofollow noopener"
+  * 외부 링크/제휴 CTA 버튼 -> target="_blank" rel="sponsored nofollow noopener noreferrer"
   * 목록 카드, 카테고리 필터(index.html), 상세 페이지, sitemap.xml, robots.txt, 404.html 생성
 """
 from __future__ import annotations
@@ -171,7 +171,7 @@ def link_html(label_html: str, url: str, sponsored: bool, cls: str = "") -> str:
     if is_external:
         attrs.append('target="_blank"')
         attrs.append(
-            f'rel="{"sponsored nofollow noopener" if sponsored else "noopener"}"'
+            f'rel="{"sponsored nofollow noopener noreferrer" if sponsored else "noopener"}"'
         )
     return f"<a {' '.join(attrs)}>{label_html}</a>"
 
@@ -218,7 +218,7 @@ def cta_html(label: str, url: str, sponsored: bool) -> str:
     if not safe:
         return f'<p class="cta-wrap">{label_html}</p>'
     probe = html.unescape(safe).strip()
-    rel = "sponsored nofollow noopener" if sponsored else "noopener"
+    rel = "sponsored nofollow noopener noreferrer" if sponsored else "noopener"
     return (
         '<p class="cta-wrap">'
         f'<a class="cta-btn" href="{safe}" target="_blank" rel="{rel}">{label_html}</a>'
@@ -879,7 +879,7 @@ def build(check: bool = False) -> int:
                 page = (OUT_DIR / "posts" / p["slug"] / "index.html").read_text(encoding="utf-8")
                 if '<p class="disclosure"' not in page.split('<div class="post-body">', 1)[1][:400]:
                     problems.append(f"{p['slug']}: 대가성 문구가 본문 첫 요소가 아님")
-                if 'rel="sponsored nofollow noopener"' not in page:
+                if 'rel="sponsored nofollow noopener noreferrer"' not in page:
                     problems.append(f"{p['slug']}: 제휴 링크 rel 속성 누락")
         if p["ai_character"]:
             page = (OUT_DIR / "posts" / p["slug"] / "index.html").read_text(encoding="utf-8")
