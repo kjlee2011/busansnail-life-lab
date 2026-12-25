@@ -494,18 +494,22 @@ def load_posts():
         if sponsored:
             # 작성자가 본문에 같은 문구를 직접 적었어도 중복되지 않게 걷어 내고,
             # 항상 '본문 첫 요소'로 스타일 있는 대가성 문구를 다시 넣습니다.
+            marker_tokens = (AD_PREFIX, f"[{AI_LABEL}]", "AI 큐레이션", "·")
             kept = []
             for ln in body.split("\n"):
                 if DISCLOSURE in ln:
                     rest = ln.replace(DISCLOSURE, "")
+                    # [광고] · [가상인물 포함] 표시만 덧붙인 줄이면 통째로 제거 (제목·배지와 중복 방지)
+                    for tok in marker_tokens:
+                        rest = rest.replace(tok, "")
                     if rest.strip() in ("", ">"):
                         continue  # 문구만 있던 줄은 통째로 제거 (빈 줄·인용부호 흔적 포함)
-                    kept.append(rest)
+                    kept.append(ln.replace(DISCLOSURE, ""))
                 else:
                     kept.append(ln)
             body_html = render_markdown("\n".join(kept), sponsored)
             disclosure_html = (
-                f'<p class="disclosure" role="note">{esc(DISCLOSURE)}</p>\n'
+                f'<p class="disclosure" role="note"><span class="ad-tag">{esc(AD_PREFIX)}</span> {esc(DISCLOSURE)}</p>\n'
             )
         else:
             body_html = render_markdown(body, sponsored)

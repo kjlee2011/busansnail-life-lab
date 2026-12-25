@@ -714,6 +714,15 @@ a {
 .post-body table.compare.cols-3 {
   min-width: 100%;
 }
+/* 2열 스펙표의 첫 열(항목명)은 줄바꿈 없이 한 줄로 */
+.post-body table.compare.cols-2 td:first-child {
+  white-space: nowrap;
+  font-weight: 700;
+  background: var(--bg);
+}
+.post-body table.compare.cols-2 tbody tr:nth-child(even) td:first-child {
+  background: var(--bg);
+}
 @media (max-width: 480px) {
   .post-body table.compare.cols-3 {
     font-size: 13px;
