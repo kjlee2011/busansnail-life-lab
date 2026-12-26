@@ -684,6 +684,43 @@ INDEX_SCRIPT = """<script>
 </script>"""
 
 
+TRACK_ENDPOINT = "https://129-225-188-133.sslip.io/api/affiliate/track"
+
+# 💰 글 페이지 무쿠키 비콘 (2026-12-26) — 쿠키·개인정보 없이 '조회 1회'와 '쿠팡 링크 클릭 1회'만 오라클 카운터로 보낸다.
+#   · 봇·webdriver 제외 · 글 주소 /posts/<slug>/ 에서만 · sendBeacon(불가 시 fetch keepalive)
+#   · 보내는 값: { slug, event: "view"|"click", ref_host } — IP·쿠키·기기 정보는 만들지도 않는다.
+TRACK_SCRIPT = """<script>
+(function () {
+  try {
+    if (navigator.webdriver) return;
+    var ua = navigator.userAgent || '';
+    if (!ua || /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|whatsapp|slackbot|telegrambot|discordbot|headless|lighthouse/i.test(ua)) return;
+    var m = /^\\/posts\\/([a-z0-9][a-z0-9-]{0,79})\\/?$/.exec(location.pathname);
+    if (!m) return;
+    var slug = m[1];
+    var ENDPOINT = '__ENDPOINT__';
+    var ref = '';
+    try { ref = (document.referrer ? new URL(document.referrer).hostname : '').toLowerCase(); } catch (e) {}
+    if (!/^[a-z0-9.-]{1,80}$/.test(ref)) ref = '';
+    function send(event) {
+      var body = JSON.stringify({ slug: slug, event: event, ref_host: ref });
+      try {
+        if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT, new Blob([body], { type: 'application/json' }))) return;
+      } catch (e) {}
+      try { fetch(ENDPOINT, { method: 'POST', mode: 'cors', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: body }).catch(function () {}); } catch (e) {}
+    }
+    send('view');
+    document.addEventListener('click', function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+      if (!a) return;
+      var h = a.getAttribute('href') || '';
+      if (h.indexOf('https://link.coupang.com/') === 0) send('click');
+    }, true);
+  } catch (e) {}
+})();
+</script>""".replace("__ENDPOINT__", TRACK_ENDPOINT)
+
+
 def render_index(posts) -> str:
     counts = {"전체": len(posts)}
     for c in CATEGORIES:
@@ -791,6 +828,7 @@ def render_post(post, prev_post, next_post) -> str:
         f"/posts/{post['slug']}/",
         body,
         og_type="article",
+        scripts=TRACK_SCRIPT,
         og_image=post.get("image", ""),
     )
 
@@ -885,6 +923,10 @@ def build(check: bool = False) -> int:
             page = (OUT_DIR / "posts" / p["slug"] / "index.html").read_text(encoding="utf-8")
             if f"[{AI_LABEL}]" not in page:
                 problems.append(f"{p['slug']}: [{AI_LABEL}] 배지 누락")
+        # 💰 무쿠키 비콘(조회·쿠팡 클릭) — 글 페이지마다 한 블록이 붙어 있어야 한다(2026-12-26)
+        page_track = (OUT_DIR / "posts" / p["slug"] / "index.html").read_text(encoding="utf-8")
+        if page_track.count("api/affiliate/track") != 1:
+            problems.append(f"{p['slug']}: 추적 비콘 스크립트 없음(또는 중복)")
 
     for w in warnings:
         print(f"  ⚠ 경고: {w}")

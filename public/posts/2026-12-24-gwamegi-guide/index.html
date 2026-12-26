@@ -100,6 +100,35 @@
     <p class="footer-copy">© 2026 부산달팽이 생활연구소</p>
   </div>
 </footer>
-
+<script>
+(function () {
+  try {
+    if (navigator.webdriver) return;
+    var ua = navigator.userAgent || '';
+    if (!ua || /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|whatsapp|slackbot|telegrambot|discordbot|headless|lighthouse/i.test(ua)) return;
+    var m = /^\/posts\/([a-z0-9][a-z0-9-]{0,79})\/?$/.exec(location.pathname);
+    if (!m) return;
+    var slug = m[1];
+    var ENDPOINT = 'https://129-225-188-133.sslip.io/api/affiliate/track';
+    var ref = '';
+    try { ref = (document.referrer ? new URL(document.referrer).hostname : '').toLowerCase(); } catch (e) {}
+    if (!/^[a-z0-9.-]{1,80}$/.test(ref)) ref = '';
+    function send(event) {
+      var body = JSON.stringify({ slug: slug, event: event, ref_host: ref });
+      try {
+        if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT, new Blob([body], { type: 'application/json' }))) return;
+      } catch (e) {}
+      try { fetch(ENDPOINT, { method: 'POST', mode: 'cors', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: body }).catch(function () {}); } catch (e) {}
+    }
+    send('view');
+    document.addEventListener('click', function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+      if (!a) return;
+      var h = a.getAttribute('href') || '';
+      if (h.indexOf('https://link.coupang.com/') === 0) send('click');
+    }, true);
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
